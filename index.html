@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Moodify 🎧</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: white;
+      min-height: 100vh;
+      padding-top: 50px;
+    }
+    input {
+      padding: 10px;
+      width: 200px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 30px;
+    }
+    li {
+      background: rgba(255, 255, 255, 0.1);
+      margin: 10px auto;
+      padding: 10px;
+      width: 300px;
+      border-radius: 10px;
+    }
+    a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Moodify 🎧</h1>
+  <p>Enter a mood (e.g. happy, sad, chill):</p>
+  <input type="text" id="moodInput" placeholder="Type your mood..." />
+  <button onclick="generatePlaylist()">Get Playlist</button>
+
+  <ul id="playlistList"></ul>
+
+  <script>
+    // ⚠️ Replace this with your real access token from the curl response
+    const ACCESS_TOKEN = "BQBN6IaYo3fkBZAEbBNsbz-SL4-1sSDucQiAMF8oenjFjNick4ebKPN0Q81tbq-lA1gZchm0QJNxRZW0jXi2YKA3_Ews--gy6YLoXzECMr302AyRE9Pw5HEKStKZr9hZP7Stu2OI7EA";
+
+    // Optional predefined keyword mapping (you can expand this)
+    const moodMap = {
+      happy: "happy vibes",
+      sad: "sad songs",
+      chill: "lofi chill",
+      energetic: "workout mix",
+      romantic: "love songs",
+      study: "focus playlist",
+      party: "party hits",
+    };
+
+    async function generatePlaylist() {
+      const moodInput = document.getElementById("moodInput").value.trim().toLowerCase();
+      const query = moodMap[moodInput] || moodInput; // fallback to what user typed
+
+      if (!query) {
+        alert("Please enter a mood!");
+        return;
+      }
+
+      const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=playlist&limit=5`;
+
+      const response = await fetch(url, {
+        headers: {
+          "Authorization": `Bearer ${ACCESS_TOKEN}`
+        }
+      });
+
+      if (!response.ok) {
+        alert("Error fetching playlists. Check your token.");
+        return;
+      }
+
+      const data = await response.json();
+      displayPlaylists(data.playlists.items);
+    }
+
+    function displayPlaylists(playlists) {
+      const list = document.getElementById("playlistList");
+      list.innerHTML = "";
+      if (playlists.length === 0) {
+        list.innerHTML = "<li>No playlists found.</li>";
+        return;
+      }
+
+      playlists.forEach(pl => {
+        const li = document.createElement("li");
+        li.innerHTML = `<a href="${pl.external_urls.spotify}" target="_blank">${pl.name}</a>`;
+        list.appendChild(li);
+      });
+    }
+  </script>
+</body>
+</html>
